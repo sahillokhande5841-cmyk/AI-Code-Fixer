@@ -1,0 +1,115 @@
+version: '3.8'
+
+services:
+  # ============================================================================
+  # Frontend Application (Phase 1: React, TypeScript, Vite, Tailwind CSS)
+  # ============================================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ai_code_fixer_frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000/api/v1
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    restart: unless-stopped
+    networks:
+      - aicf_network
+
+  # ============================================================================
+  # Backend API Gateway (Planned Phase 3)
+  # ============================================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ai_code_fixer_backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:${DB_PASSWORD:-postgres}@postgres:5432/ai_code_fixer_db
+      - REDIS_URL=redis://redis:6379/0
+      - APP_ENV=development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - aicf_network
+    profiles:
+      - fullstack
+
+  # ============================================================================
+  # Primary Database (PostgreSQL)
+  # ============================================================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: ai_code_fixer_db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=ai_code_fixer_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - aicf_network
+    profiles:
+      - fullstack
+
+  # ============================================================================
+  # Cache & Event Broker (Redis)
+  # ============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: ai_code_fixer_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    restart: unless-stopped
+    networks:
+      - aicf_network
+    profiles:
+      - fullstack
+
+  # ============================================================================
+  # Code Execution Sandbox (Planned Phase 6: Isolated Multi-Language Runner)
+  # ============================================================================
+  sandbox:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile
+    container_name: ai_code_fixer_sandbox
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 100
+    mem_limit: 512m
+    cpus: 1.0
+    restart: "no"
+    networks:
+      - aicf_network
+    profiles:
+      - sandbox
+
+networks:
+  aicf_network:
+    driver: bridge
+
+volumes:
+  pgdata:
+  redisdata:
