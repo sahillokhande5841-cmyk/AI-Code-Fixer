@@ -2,66 +2,95 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Code2 } from 'lucide-react';
 import { LANGUAGE_OPTIONS } from '../services/mockApi.js';
 
-const FEATURES = [
-  'Syntax & logic issue detection with explanations',
-  'Side-by-side Original vs. Fixed diff viewer',
-  'Copy or download fixed code in one click',
-  'Automatic localStorage history & dark/light mode',
+const STEPS = [
+  {
+    step: '1',
+    title: 'Choose a language',
+    desc: 'Select Python, Java, C++, JavaScript, or C.',
+  },
+  {
+    step: '2',
+    title: 'Add your code',
+    desc: 'Type, paste, upload a file, or load Sample Code.',
+  },
+  {
+    step: '3',
+    title: 'Add error context',
+    desc: 'Optionally paste a traceback or note.',
+  },
+  {
+    step: '4',
+    title: 'Fix and review',
+    desc: 'Inspect Diff, Fixed Code, and What I Changed.',
+  },
 ];
 
 export default function Home() {
   return (
-    <main className="min-h-[calc(100vh-2.75rem)] bg-white dark:bg-[#1e1e1e] text-[#1e1e1e] dark:text-[#cccccc] flex items-center">
-      <div className="max-w-3xl mx-auto px-4 py-16 space-y-8">
-        <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-sm border border-[#e0e0e0] dark:border-[#3c3c3c] bg-[#f3f3f3] dark:bg-[#252526] text-xs font-mono text-[#007acc]">
+    <main className="min-h-[calc(100vh-3.5rem)] bg-white dark:bg-[#0f1115] text-zinc-900 dark:text-zinc-100">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-20 space-y-14">
+        {/* Hero */}
+        <section className="text-center max-w-2xl mx-auto space-y-5">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181b] text-xs font-medium text-emerald-600 dark:text-emerald-400">
             <Code2 className="w-3.5 h-3.5" />
-            <span>Frontend Code Debugger</span>
+            <span>Free Frontend Code Fixer</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#1e1e1e] dark:text-white">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-zinc-900 dark:text-white">
             AI Code Fixer
           </h1>
 
-          <p className="text-sm sm:text-base text-[#555555] dark:text-[#9d9d9d] leading-relaxed">
-            Paste buggy code, pick a language, and view detected issues with side-by-side fixes in a clean VS Code-style editor.
+          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            Paste broken code on the left, get the corrected version, side-by-side diff, and plain-English explanations on the right.
           </p>
 
           <div className="pt-2">
             <Link
               to="/editor"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-sm text-sm font-medium bg-[#007acc] hover:bg-[#0062a3] text-white transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm transition-colors"
             >
               <span>Try It</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#e0e0e0] dark:border-[#2b2b2b]">
-          <span className="text-xs text-[#666666] dark:text-[#8c8c8c] mr-1">
-            Supports:
-          </span>
-          {LANGUAGE_OPTIONS.map((lang) => (
-            <span
-              key={lang.id}
-              className="px-2 py-0.5 rounded-sm text-xs font-mono border border-[#e0e0e0] dark:border-[#3c3c3c] bg-[#f3f3f3] dark:bg-[#252526]"
-            >
-              {lang.label}
-            </span>
-          ))}
-        </div>
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-2">
+            {LANGUAGE_OPTIONS.map((lang) => (
+              <span
+                key={lang.id}
+                className="px-2.5 py-1 rounded-lg text-xs font-mono border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181b] text-zinc-700 dark:text-zinc-300"
+              >
+                {lang.label}
+              </span>
+            ))}
+          </div>
+        </section>
 
-        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-[#555555] dark:text-[#9d9d9d]">
-          {FEATURES.map((item) => (
-            <li
-              key={item}
-              className="px-3 py-2.5 rounded-sm border border-[#e0e0e0] dark:border-[#2b2b2b] bg-[#f8f8f8] dark:bg-[#252526]"
-            >
-              {item}
-            </li>
-          ))}
-        </ul>
+        {/* How to use this tool */}
+        <section className="pt-10 border-t border-zinc-200 dark:border-zinc-800">
+          <h2 className="text-center text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-6">
+            How to use this tool?
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181b]"
+              >
+                <div className="w-6 h-6 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center justify-center mb-2.5">
+                  {item.step}
+                </div>
+                <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </main>
   );

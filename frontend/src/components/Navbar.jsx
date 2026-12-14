@@ -1,30 +1,36 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Code2 } from 'lucide-react';
+import { Code2, History } from 'lucide-react';
 import ThemeToggle from './ThemeToggle.jsx';
 
-export default function Navbar({ theme, onToggleTheme }) {
+export default function Navbar({
+  theme,
+  onToggleTheme,
+  historyCount = 0,
+  onOpenHistory,
+}) {
   const location = useLocation();
   const isHome = location.pathname === '/';
+  const isEditor = location.pathname === '/editor';
 
   return (
-    <header className="sticky top-0 z-40 h-11 border-b border-[#e0e0e0] dark:border-[#2b2b2b] bg-[#e8e8e8] dark:bg-[#181818]">
-      <div className="h-full max-w-6xl mx-auto px-4 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-sm bg-[#007acc] flex items-center justify-center text-white">
-            <Code2 className="w-3.5 h-3.5" />
+    <header className="sticky top-0 z-40 h-14 border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-[#0f1115]/95 backdrop-blur-md">
+      <div className="h-full max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white">
+            <Code2 className="w-4 h-4" />
           </div>
-          <span className="font-semibold text-xs tracking-tight text-[#1e1e1e] dark:text-[#cccccc]">
+          <span className="font-semibold text-sm sm:text-base tracking-tight text-zinc-900 dark:text-zinc-100">
             AI Code Fixer
           </span>
         </Link>
 
-        <nav className="flex items-center gap-2">
+        <nav className="flex items-center gap-2 sm:gap-3">
           <Link
             to="/"
-            className={`px-2.5 py-1 rounded-sm text-xs font-medium transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
               isHome
-                ? 'bg-white dark:bg-[#2d2d2d] text-[#1e1e1e] dark:text-white border border-[#d4d4d4] dark:border-[#3c3c3c]'
-                : 'text-[#555555] dark:text-[#999999] hover:text-[#1e1e1e] dark:hover:text-white'
+                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
             }`}
           >
             Home
@@ -32,19 +38,25 @@ export default function Navbar({ theme, onToggleTheme }) {
 
           <Link
             to="/editor"
-            className="px-2.5 py-1 rounded-sm text-xs font-medium text-[#555555] dark:text-[#999999] hover:text-[#1e1e1e] dark:hover:text-white transition-colors"
+            className={`px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
+              isEditor
+                ? 'bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+            }`}
           >
             Editor
           </Link>
 
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} compact />
-
-          <Link
-            to="/editor"
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm text-xs font-medium bg-[#007acc] hover:bg-[#0062a3] text-white transition-colors"
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
           >
-            <span>Open Editor</span>
-          </Link>
+            <History className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <span>History ({historyCount})</span>
+          </button>
+
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
         </nav>
       </div>
     </header>

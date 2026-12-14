@@ -1,40 +1,45 @@
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
-export default function Sidebar({ isOpenDesktop, isOpenMobile, onCloseMobile, children }) {
-  return (
-    <>
-      {/* Desktop Collapsible Sidebar */}
-      {isOpenDesktop && (
-        <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[#e0e0e0] dark:border-[#2b2b2b] bg-[#f3f3f3] dark:bg-[#252526] overflow-y-auto">
-          {children}
-        </aside>
-      )}
+export default function Sidebar({ isOpen, onClose, children }) {
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    if (isOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+    }
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
-      {/* Mobile Slide-Over Drawer */}
-      {isOpenMobile && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="fixed inset-0 bg-black/50"
-            onClick={onCloseMobile}
-          />
-          <aside className="fixed inset-y-0 left-0 w-64 max-w-[85vw] bg-[#f3f3f3] dark:bg-[#252526] border-r border-[#e0e0e0] dark:border-[#2b2b2b] flex flex-col overflow-y-auto shadow-2xl">
-            <div className="h-9 px-3 border-b border-[#e0e0e0] dark:border-[#2b2b2b] flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#555555] dark:text-[#bbbbbb]">
-                Sidebar
-              </span>
-              <button
-                type="button"
-                onClick={onCloseMobile}
-                aria-label="Close sidebar"
-                className="p-1 rounded-sm text-[#666666] dark:text-[#999999] hover:text-[#1e1e1e] dark:hover:text-white hover:bg-[#e0e0e0] dark:hover:bg-[#37373d]"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto">{children}</div>
-          </aside>
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end">
+      {/* Backdrop */}
+      <div
+        className="fixed inset-0 bg-black/50 backdrop-blur-[1px] transition-opacity"
+        onClick={onClose}
+      />
+
+      {/* Slide-over History Drawer */}
+      <aside className="relative z-10 w-80 sm:w-96 max-w-[92vw] h-full bg-white dark:bg-[#18181b] border-l border-zinc-200 dark:border-zinc-800 flex flex-col shadow-2xl">
+        <div className="h-14 px-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between shrink-0">
+          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Session History
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close history drawer"
+            className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
-      )}
-    </>
+
+        <div className="flex-1 overflow-y-auto p-4">{children}</div>
+      </aside>
+    </div>
   );
 }

@@ -245,7 +245,8 @@ function analyzeCustomCode(sourceCode, language) {
       (language === 'javascript' || language === 'java' || language === 'c' || language === 'cpp') &&
       /if\s*\([^)]*[^=!<>]=[^=][^)]*\)/.test(trimmed)
     ) {
-      fixedLines[index] = rawLine.replace(/([^=!<>])=([^=])/, '$1===$2');
+      const replacement = language === 'javascript' ? '$1===$2' : '$1==$2';
+      fixedLines[index] = rawLine.replace(/([^=!<>])=([^=])/, replacement);
       issues.push({
         id: `custom-eq-${lineNum}`,
         line: lineNum,
@@ -287,8 +288,9 @@ function analyzeCustomCode(sourceCode, language) {
  * Simulates an AI code-fixing request without any backend or external API call.
  * @param {string} sourceCode
  * @param {string} language
+ * @param {string} errorContext
  */
-export async function fixCode(sourceCode, language = 'python') {
+export async function fixCode(sourceCode, language = 'python', errorContext = '') {
   if (!sourceCode || !sourceCode.trim()) {
     throw new Error('Source code cannot be empty.');
   }
@@ -304,11 +306,24 @@ export async function fixCode(sourceCode, language = 'python') {
 
   if (template && sample && sourceCode.trim() === sample.trim()) {
     fixedCode = template.fixedCode;
-    issues = template.issues;
+    issues = [...template.issues];
   } else {
     const customResult = analyzeCustomCode(sourceCode, language);
     fixedCode = customResult.fixedCode;
-    issues = customResult.issues;
+    issues = [...customResult.issues];
+  }
+
+  if (errorContext && errorContext.trim()) {
+    issues = [
+      ...issues,
+      {
+        id: `ctx-${Date.now()}`,
+        line: 1,
+        severity: 'info',
+        title: 'Reviewed provided error context',
+        explanation: `Simulated analyzer factored in your note: "${errorContext.trim().slice(0, 120)}${errorContext.trim().length > 120 ? '...' : ''}"`,
+      },
+    ];
   }
 
   return {
@@ -318,6 +333,7 @@ export async function fixCode(sourceCode, language = 'python') {
     fixedCode,
     issues,
     issueCount: issues.length,
+    errorContext: errorContext?.trim() || '',
     createdAt: new Date().toISOString(),
   };
 }

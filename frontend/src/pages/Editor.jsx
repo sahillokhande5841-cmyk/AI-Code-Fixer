@@ -1,113 +1,89 @@
-import { useState, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import {
-  Code2,
-  FileCode2,
-  Trash2,
-  Sparkles,
-  Loader2,
-  Copy,
-  Check,
-  Download,
-  AlertCircle,
-  Menu,
-  GitCompare,
-  PanelLeft,
-} from 'lucide-react';
+import { useState } from 'react';
+import { AlertCircle, Loader2, Sparkles, Trash2 } from 'lucide-react';
 import CodeEditor from '../components/CodeEditor.jsx';
-import Sidebar from '../components/Sidebar.jsx';
 import ResultPanel from '../components/ResultPanel.jsx';
-import HistoryPanel from '../components/HistoryPanel.jsx';
-import IssueCard from '../components/IssueCard.jsx';
-import ThemeToggle from '../components/ThemeToggle.jsx';
 import {
   fixCode,
   LANGUAGE_OPTIONS,
   SAMPLE_CODE_BY_LANGUAGE,
 } from '../services/mockApi.js';
-import { useHistory } from '../hooks/useHistory.js';
 
-export default function Editor({ theme, onToggleTheme }) {
-  const [language, setLanguage] = useState('python');
-  const [code, setCode] = useState(SAMPLE_CODE_BY_LANGUAGE.python);
+const STEPS = [
+  {
+    step: '1',
+    title: 'Choose a language',
+    desc: 'Pick Python, Java, C++, JavaScript, or C from the dropdown.',
+  },
+  {
+    step: '2',
+    title: 'Add your code',
+    desc: 'Type, paste, upload a source file, or click Sample Code.',
+  },
+  {
+    step: '3',
+    title: 'Add error context',
+    desc: 'Optionally paste a compiler error or short instruction.',
+  },
+  {
+    step: '4',
+    title: 'Fix and review',
+    desc: 'Inspect Diff, Fixed Code, and What I Changed, then copy or download.',
+  },
+];
+
+export default function Editor({ theme, addEntry, initialSession }) {
+  const [language, setLanguage] = useState(
+    () => initialSession?.language || 'python'
+  );
+  const [code, setCode] = useState(
+    () => initialSession?.originalCode ?? SAMPLE_CODE_BY_LANGUAGE.python
+  );
+  const [errorContext, setErrorContext] = useState(
+    () => initialSession?.errorContext || ''
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState(() => initialSession || null);
   const [copied, setCopied] = useState(false);
 
-  const [isSidebarDesktopOpen, setIsSidebarDesktopOpen] = useState(true);
-  const [isSidebarMobileOpen, setIsSidebarMobileOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('editor'); // 'editor' | 'diff'
-
-  const editorInstanceRef = useRef(null);
-  const { history, addEntry, deleteEntry, clearHistory } = useHistory();
-
-  const currentLang =
-    LANGUAGE_OPTIONS.find((item) => item.id === language) || LANGUAGE_OPTIONS[0];
-
-  const handleLanguageChange = (newLang) => {
+  const handleLanguageChange = (newLang, loadSample = true) => {
     setLanguage(newLang);
-    setCode(SAMPLE_CODE_BY_LANGUAGE[newLang] || '');
+    if (loadSample) {
+      setCode(SAMPLE_CODE_BY_LANGUAGE[newLang] || '');
+    }
     setErrorMsg('');
     setResult(null);
-    setActiveTab('editor');
   };
 
   const handleLoadSample = () => {
     setCode(SAMPLE_CODE_BY_LANGUAGE[language] || '');
     setErrorMsg('');
-    setActiveTab('editor');
   };
 
   const handleClear = () => {
     setCode('');
+    setErrorContext('');
     setErrorMsg('');
     setResult(null);
-    setActiveTab('editor');
   };
 
   const handleFixCode = async () => {
     if (!code.trim()) {
-      setErrorMsg('Editor is empty. Paste code or click Sample to load an example.');
+      setErrorMsg('Please enter, upload, or load sample code before clicking Fix Code.');
       return;
     }
 
     setErrorMsg('');
     setIsLoading(true);
-
     try {
-      const response = await fixCode(code, language);
+      const response = await fixCode(code, language, errorContext);
       setResult(response);
-      addEntry(response);
-      setActiveTab('diff');
+      addEntry?.(response);
     } catch (err) {
       setErrorMsg(err.message || 'Failed to analyze code.');
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleSelectHistory = (session) => {
-    setLanguage(session.language);
-    setCode(session.originalCode);
-    setResult(session);
-    setErrorMsg('');
-    setActiveTab('diff');
-    setIsSidebarMobileOpen(false);
-  };
-
-  const handleDeleteHistory = (id) => {
-    deleteEntry(id);
-    if (result?.id === id) {
-      setResult(null);
-      setActiveTab('editor');
-    }
-  };
-
-  const handleClearHistory = () => {
-    clearHistory();
-    setResult(null);
-    setActiveTab('editor');
   };
 
   const handleCopyFixed = async () => {
@@ -129,266 +105,117 @@ export default function Editor({ theme, onToggleTheme }) {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = langInfo.fileName;
+    link.download = `fixed_${langInfo.fileName}`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
 
-  const handleJumpToLine = (lineNumber) => {
-    setActiveTab('editor');
-    setTimeout(() => {
-      const editor = editorInstanceRef.current;
-      if (editor) {
-        editor.revealLineInCenter(lineNumber);
-        editor.setPosition({ lineNumber, column: 1 });
-        editor.focus();
-      }
-    }, 50);
-  };
-
-  const issues = result?.issues || [];
-
   return (
-    <div className="h-screen w-screen overflow-hidden flex flex-col bg-white dark:bg-[#1e1e1e] text-[#1e1e1e] dark:text-[#cccccc]">
-      {/* Top Bar */}
-      <header className="h-11 shrink-0 px-3 border-b border-[#e0e0e0] dark:border-[#2b2b2b] bg-[#e8e8e8] dark:bg-[#181818] flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setIsSidebarMobileOpen(true)}
-            aria-label="Open history"
-            className="lg:hidden p-1.5 rounded-sm text-[#555555] dark:text-[#cccccc] hover:bg-[#d4d4d4] dark:hover:bg-[#2d2d2d]"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setIsSidebarDesktopOpen((prev) => !prev)}
-            aria-label="Toggle history sidebar"
-            title="Toggle History"
-            className="hidden lg:inline-flex p-1.5 rounded-sm text-[#555555] dark:text-[#cccccc] hover:bg-[#d4d4d4] dark:hover:bg-[#2d2d2d]"
-          >
-            <PanelLeft className="w-4 h-4" />
-          </button>
-
-          <Link to="/" className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-sm bg-[#007acc] flex items-center justify-center text-white">
-              <Code2 className="w-3.5 h-3.5" />
-            </div>
-            <span className="text-xs font-semibold text-[#1e1e1e] dark:text-[#cccccc]">
-              AI Code Fixer
-            </span>
-          </Link>
+    <main className="min-h-[calc(100vh-3.5rem)] bg-white dark:bg-[#0f1115] text-zinc-900 dark:text-zinc-100 py-8 px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Compact Centered Header */}
+        <div className="text-center space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">
+            AI Code Fixer
+          </h1>
+          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+            Paste broken code, get the working, corrected version with explanations.
+          </p>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <select
-            aria-label="Programming Language"
-            value={language}
-            onChange={(e) => handleLanguageChange(e.target.value)}
-            className="h-7 px-2 rounded-sm text-xs bg-white dark:bg-[#252526] border border-[#d4d4d4] dark:border-[#3c3c3c] text-[#1e1e1e] dark:text-[#cccccc] focus:outline-none focus:border-[#007acc] cursor-pointer"
-          >
-            {LANGUAGE_OPTIONS.map((opt) => (
-              <option key={opt.id} value={opt.id}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+        {/* Main 2-Column Side-by-Side Workspace */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+          {/* LEFT PANEL: Broken Code Input */}
+          <CodeEditor
+            language={language}
+            onLanguageChange={handleLanguageChange}
+            code={code}
+            onCodeChange={setCode}
+            errorContext={errorContext}
+            onErrorContextChange={setErrorContext}
+            onLoadSample={handleLoadSample}
+            isLoading={isLoading}
+            theme={theme}
+          />
 
-          <button
-            type="button"
-            onClick={handleLoadSample}
-            disabled={isLoading}
-            className="h-7 px-2.5 rounded-sm text-xs font-medium border border-[#d4d4d4] dark:border-[#3c3c3c] bg-white dark:bg-[#252526] hover:bg-[#f0f0f0] dark:hover:bg-[#2d2d2d] disabled:opacity-50 inline-flex items-center gap-1.5"
-          >
-            <FileCode2 className="w-3.5 h-3.5 text-[#007acc]" />
-            <span className="hidden sm:inline">Sample</span>
-          </button>
+          {/* RIGHT PANEL: Fixed Code Output */}
+          <ResultPanel
+            result={result}
+            isLoading={isLoading}
+            theme={theme}
+            onCopyFixed={handleCopyFixed}
+            onDownloadFixed={handleDownloadFixed}
+            copied={copied}
+          />
+        </div>
 
+        {/* Error Banner */}
+        {errorMsg && (
+          <div className="max-w-xl mx-auto flex items-center gap-2.5 p-3 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs sm:text-sm">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {/* Centered Action Bar Directly Below Both Panels */}
+        <div className="flex items-center justify-center gap-3">
           <button
             type="button"
             onClick={handleClear}
-            disabled={isLoading || !code}
-            className="h-7 px-2.5 rounded-sm text-xs font-medium border border-[#d4d4d4] dark:border-[#3c3c3c] bg-white dark:bg-[#252526] hover:text-rose-500 hover:bg-[#f0f0f0] dark:hover:bg-[#2d2d2d] disabled:opacity-40 inline-flex items-center gap-1.5"
+            disabled={isLoading || (!code && !errorContext && !result)}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-sm font-medium border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-[#18181b] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 transition-colors"
           >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Clear</span>
+            <Trash2 className="w-4 h-4" />
+            <span>Clear</span>
           </button>
 
           <button
             type="button"
             onClick={handleFixCode}
             disabled={isLoading}
-            className="h-7 px-3 rounded-sm text-xs font-medium bg-[#10b981] hover:bg-[#059669] text-white disabled:opacity-60 inline-flex items-center gap-1.5"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-60 shadow-sm transition-colors"
           >
             {isLoading ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Fixing...</span>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Analyzing...</span>
               </>
             ) : (
               <>
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-4 h-4" />
                 <span>Fix Code</span>
               </>
             )}
           </button>
-
-          <ThemeToggle theme={theme} onToggle={onToggleTheme} compact />
         </div>
-      </header>
 
-      {/* Main Content */}
-      <div className="flex-1 min-h-0 flex overflow-hidden">
-        <Sidebar
-          isOpenDesktop={isSidebarDesktopOpen}
-          isOpenMobile={isSidebarMobileOpen}
-          onCloseMobile={() => setIsSidebarMobileOpen(false)}
-        >
-          <HistoryPanel
-            history={history}
-            activeId={result?.id}
-            onSelect={handleSelectHistory}
-            onDelete={handleDeleteHistory}
-            onClearAll={handleClearHistory}
-          />
-        </Sidebar>
-
-        <main className="flex-1 min-w-0 flex flex-col overflow-hidden">
-          {/* Tabs */}
-          <div className="h-9 shrink-0 border-b border-[#e0e0e0] dark:border-[#2b2b2b] bg-[#ececec] dark:bg-[#2d2d2d] flex items-center justify-between pr-2">
-            <div className="flex items-center h-full">
-              <button
-                type="button"
-                onClick={() => setActiveTab('editor')}
-                className={`h-full px-3.5 text-xs font-mono flex items-center gap-2 border-r border-[#e0e0e0] dark:border-[#252526] ${
-                  activeTab === 'editor'
-                    ? 'bg-white dark:bg-[#1e1e1e] text-[#1e1e1e] dark:text-white border-t-2 border-t-[#007acc]'
-                    : 'text-[#666666] dark:text-[#969696] hover:text-[#1e1e1e] dark:hover:text-[#cccccc]'
-                }`}
+        {/* How to Use This Tool */}
+        <section className="pt-8 border-t border-zinc-200 dark:border-zinc-800">
+          <h2 className="text-center text-base font-semibold text-zinc-900 dark:text-zinc-100 mb-5">
+            How to use this tool?
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-[#18181b]"
               >
-                <FileCode2 className="w-3.5 h-3.5 text-[#007acc]" />
-                <span>{currentLang.fileName}</span>
-              </button>
-
-              <button
-                type="button"
-                disabled={!result}
-                onClick={() => result && setActiveTab('diff')}
-                className={`h-full px-3.5 text-xs font-mono flex items-center gap-2 border-r border-[#e0e0e0] dark:border-[#252526] disabled:opacity-40 disabled:cursor-not-allowed ${
-                  activeTab === 'diff' && result
-                    ? 'bg-white dark:bg-[#1e1e1e] text-[#1e1e1e] dark:text-white border-t-2 border-t-[#007acc]'
-                    : 'text-[#666666] dark:text-[#969696] hover:text-[#1e1e1e] dark:hover:text-[#cccccc]'
-                }`}
-              >
-                <GitCompare className="w-3.5 h-3.5 text-[#10b981]" />
-                <span>Diff View</span>
-              </button>
-            </div>
-
-            {result && (
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleCopyFixed}
-                  className="h-6 px-2.5 rounded-sm text-[11px] font-medium border border-[#d4d4d4] dark:border-[#3c3c3c] bg-white dark:bg-[#252526] hover:bg-[#f0f0f0] dark:hover:bg-[#37373d] inline-flex items-center gap-1"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3 h-3 text-[#10b981]" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3 h-3" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleDownloadFixed}
-                  className="h-6 px-2.5 rounded-sm text-[11px] font-medium bg-[#007acc] hover:bg-[#0062a3] text-white inline-flex items-center gap-1"
-                >
-                  <Download className="w-3 h-3" />
-                  <span>Download</span>
-                </button>
+                <div className="w-6 h-6 rounded-full bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center justify-center mb-2.5">
+                  {item.step}
+                </div>
+                <h3 className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                  {item.title}
+                </h3>
+                <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
-            )}
+            ))}
           </div>
-
-          {/* Editor / Diff */}
-          <div className="flex-1 min-h-0">
-            {activeTab === 'diff' && result ? (
-              <ResultPanel result={result} theme={theme} />
-            ) : (
-              <CodeEditor
-                language={language}
-                code={code}
-                onCodeChange={setCode}
-                onLoadSample={handleLoadSample}
-                onEditorMount={(editor) => {
-                  editorInstanceRef.current = editor;
-                }}
-                theme={theme}
-              />
-            )}
-          </div>
-
-          {/* Simple Problems Panel */}
-          <section className="h-44 shrink-0 border-t border-[#e0e0e0] dark:border-[#2b2b2b] bg-[#f3f3f3] dark:bg-[#252526] flex flex-col">
-            <div className="h-8 px-3 border-b border-[#e0e0e0] dark:border-[#2b2b2b] flex items-center justify-between shrink-0 text-[11px] font-semibold uppercase tracking-wider">
-              <div className="flex items-center gap-2">
-                <span>Problems</span>
-                <span className="px-1.5 rounded-full bg-[#dadada] dark:bg-[#3c3c3c] text-[10px] font-mono">
-                  {issues.length}
-                </span>
-              </div>
-              <span className="font-mono font-normal text-[10px] text-[#666666] dark:text-[#8c8c8c] normal-case">
-                {currentLang.label}
-              </span>
-            </div>
-
-            <div className="flex-1 overflow-y-auto">
-              {errorMsg && (
-                <div className="m-2.5 px-3 py-2 rounded-sm border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              {isLoading && (
-                <div className="h-full flex items-center justify-center gap-2 text-xs text-[#666666] dark:text-[#9d9d9d]">
-                  <Loader2 className="w-4 h-4 text-[#007acc] animate-spin" />
-                  <span>Analyzing {currentLang.fileName}...</span>
-                </div>
-              )}
-
-              {!isLoading && !errorMsg && !result && (
-                <div className="h-full flex items-center justify-center px-4 text-xs text-[#666666] dark:text-[#8c8c8c]">
-                  No problems yet. Click <span className="mx-1 font-semibold text-[#10b981]">Fix Code</span> to analyze.
-                </div>
-              )}
-
-              {!isLoading && !errorMsg && result && issues.length > 0 && (
-                <div>
-                  {issues.map((issue) => (
-                    <IssueCard
-                      key={issue.id}
-                      issue={issue}
-                      onSelectLine={handleJumpToLine}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
-        </main>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
