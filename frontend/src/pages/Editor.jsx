@@ -3,7 +3,9 @@ import { AlertCircle, Loader2, Sparkles } from 'lucide-react';
 import CodeEditor from '../components/CodeEditor.jsx';
 import Sidebar from '../components/Sidebar.jsx';
 import ResultPanel from '../components/ResultPanel.jsx';
+import HistoryPanel from '../components/HistoryPanel.jsx';
 import { fixCode, SAMPLE_CODE_BY_LANGUAGE } from '../services/mockApi.js';
+import { useHistory } from '../hooks/useHistory.js';
 
 export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
   const [language, setLanguage] = useState('python');
@@ -11,6 +13,8 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState(null);
+
+  const { history, addEntry, deleteEntry, clearHistory } = useHistory();
 
   const handleLanguageChange = (newLang) => {
     setLanguage(newLang);
@@ -41,6 +45,7 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
     try {
       const response = await fixCode(code, language);
       setResult(response);
+      addEntry(response);
     } catch (err) {
       setErrorMsg(err.message || 'Failed to analyze code.');
     } finally {
@@ -48,12 +53,36 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
     }
   };
 
+  const handleSelectHistory = (session) => {
+    setLanguage(session.language);
+    setCode(session.originalCode);
+    setResult(session);
+    setErrorMsg('');
+    onCloseSidebar();
+  };
+
+  const handleDeleteHistory = (id) => {
+    deleteEntry(id);
+    if (result?.id === id) {
+      setResult(null);
+    }
+  };
+
+  const handleClearHistory = () => {
+    clearHistory();
+    setResult(null);
+  };
+
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
       <Sidebar isOpen={isSidebarOpen} onClose={onCloseSidebar}>
-        <div className="text-xs text-zinc-500 dark:text-zinc-400">
-          History panel will load here.
-        </div>
+        <HistoryPanel
+          history={history}
+          activeId={result?.id}
+          onSelect={handleSelectHistory}
+          onDelete={handleDeleteHistory}
+          onClearAll={handleClearHistory}
+        />
       </Sidebar>
 
       <main className="flex-1 min-w-0 p-4 sm:p-6 max-w-6xl mx-auto w-full space-y-6">
