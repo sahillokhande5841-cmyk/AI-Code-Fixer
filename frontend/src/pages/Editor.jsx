@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AlertCircle, Loader2, Sparkles } from 'lucide-react';
-import CodeEditor from '../components/CodeEditor.jsx';
+import CodeEditor, { LANGUAGE_OPTIONS } from '../components/CodeEditor.jsx';
 import Sidebar from '../components/Sidebar.jsx';
 import ResultPanel from '../components/ResultPanel.jsx';
 import HistoryPanel from '../components/HistoryPanel.jsx';
@@ -13,6 +13,7 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const { history, addEntry, deleteEntry, clearHistory } = useHistory();
 
@@ -71,6 +72,32 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
   const handleClearHistory = () => {
     clearHistory();
     setResult(null);
+  };
+
+  const handleCopyFixed = async () => {
+    if (!result?.fixedCode) return;
+    try {
+      await navigator.clipboard.writeText(result.fixedCode);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setErrorMsg('Clipboard access was blocked by the browser.');
+    }
+  };
+
+  const handleDownloadFixed = () => {
+    if (!result?.fixedCode) return;
+    const langInfo =
+      LANGUAGE_OPTIONS.find((l) => l.id === result.language) || LANGUAGE_OPTIONS[0];
+    const blob = new Blob([result.fixedCode], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `fixed_code.${langInfo.ext}`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -138,7 +165,15 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
           </div>
         )}
 
-        {!isLoading && result && <ResultPanel result={result} theme={theme} />}
+        {!isLoading && result && (
+          <ResultPanel
+            result={result}
+            theme={theme}
+            onCopyFixed={handleCopyFixed}
+            onDownloadFixed={handleDownloadFixed}
+            copied={copied}
+          />
+        )}
       </main>
     </div>
   );

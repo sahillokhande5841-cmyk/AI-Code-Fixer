@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { DiffEditor } from '@monaco-editor/react';
 import { CheckCircle2, Columns, List, Copy, Check, Download } from 'lucide-react';
 import IssueCard from './IssueCard.jsx';
@@ -32,6 +32,17 @@ export default function ResultPanel({
   copied,
 }) {
   const [viewMode, setViewMode] = useState('diff'); // 'diff' | 'split'
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px)');
+    const update = () => setIsDesktop(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
 
   const langInfo =
     LANGUAGE_OPTIONS.find((l) => l.id === result.language) || LANGUAGE_OPTIONS[0];
@@ -138,7 +149,7 @@ export default function ResultPanel({
               modified={result.fixedCode}
               options={{
                 readOnly: true,
-                renderSideBySide: true,
+                renderSideBySide: isDesktop,
                 fontSize: 13,
                 fontFamily: '"JetBrains Mono", Consolas, monospace',
                 minimap: { enabled: false },
