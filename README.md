@@ -83,7 +83,7 @@ npm run build
 
 ## GitHub Pages Static Deployment
 
-This project is configured for static deployment to **GitHub Pages** via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
+This project is configured for static deployment to **GitHub Pages** via [`.github/workflows/static.yml`](.github/workflows/static.yml):
 
 1. Open your repository on GitHub: **Settings → Pages**.
 2. Under **Build and deployment → Source**, select **GitHub Actions**.
