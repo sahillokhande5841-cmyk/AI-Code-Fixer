@@ -1,12 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
 
-const HISTORY_STORAGE_KEY = 'ai-code-fixer-history';
 const MAX_HISTORY_ITEMS = 30;
 
-export function useHistory() {
+function getStorageKey(userEmail) {
+  if (!userEmail) return null;
+  return `ai-code-fixer-history:${userEmail.trim().toLowerCase()}`;
+}
+
+export function useHistory(userEmail) {
+  const storageKey = getStorageKey(userEmail);
+
   const [history, setHistory] = useState(() => {
+    if (!storageKey) return [];
     try {
-      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      const raw = localStorage.getItem(storageKey);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
@@ -16,12 +23,13 @@ export function useHistory() {
   });
 
   useEffect(() => {
+    if (!storageKey) return;
     try {
-      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+      localStorage.setItem(storageKey, JSON.stringify(history));
     } catch {
       // Ignore storage quota errors
     }
-  }, [history]);
+  }, [history, storageKey]);
 
   const addEntry = useCallback((session) => {
     setHistory((prev) => [session, ...prev].slice(0, MAX_HISTORY_ITEMS));
