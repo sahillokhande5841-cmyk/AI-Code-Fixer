@@ -2,67 +2,24 @@ import { useState } from 'react';
 import { AlertCircle, Loader2, Sparkles } from 'lucide-react';
 import CodeEditor from '../components/CodeEditor.jsx';
 import Sidebar from '../components/Sidebar.jsx';
-
-const INITIAL_SAMPLES = {
-  python: `def calculate_average(numbers):
-    total = 0
-    for n in numbers
-        total += n
-    return total / len(numbers)
-
-print(calculate_average([]))`,
-  java: `public class Main {
-    public static void main(String[] args) {
-        String name = null;
-        System.out.println(name.length());
-        int[] nums = {1, 2, 3};
-        System.out.println(nums[3]);
-    }
-}`,
-  cpp: `#include <iostream>
-using namespace std;
-
-int main() {
-    int* ptr = nullptr;
-    cout << *ptr << endl;
-    int arr[3] = {10, 20, 30};
-    cout << arr[3] << endl
-    return 0;
-}`,
-  javascript: `function getUserDiscount(user) {
-  if (user.isPremium = true) {
-    return user.cartTotal * 0.2;
-  }
-  return 0;
-}
-
-console.log(getUserDiscount(null));`,
-  c: `#include <stdio.h>
-
-int main() {
-    int a = 10, b = 0;
-    int result = a / b;
-    printf("Result: %d\\n", result)
-    return 0;
-}`,
-};
+import { fixCode, SAMPLE_CODE_BY_LANGUAGE } from '../services/mockApi.js';
 
 export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
   const [language, setLanguage] = useState('python');
-  const [code, setCode] = useState(INITIAL_SAMPLES.python);
+  const [code, setCode] = useState(SAMPLE_CODE_BY_LANGUAGE.python);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState(null);
 
   const handleLanguageChange = (newLang) => {
     setLanguage(newLang);
-    setCode(INITIAL_SAMPLES[newLang] || '');
+    setCode(SAMPLE_CODE_BY_LANGUAGE[newLang] || '');
     setErrorMsg('');
     setResult(null);
   };
 
   const handleLoadSample = () => {
-    setCode(INITIAL_SAMPLES[language] || '');
+    setCode(SAMPLE_CODE_BY_LANGUAGE[language] || '');
     setErrorMsg('');
   };
 
@@ -72,16 +29,22 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
     setResult(null);
   };
 
-  const handleFixCode = () => {
+  const handleFixCode = async () => {
     if (!code.trim()) {
       setErrorMsg('Please enter or load some code before running Fix Code.');
       return;
     }
+
     setErrorMsg('');
     setIsLoading(true);
-    setTimeout(() => {
+    try {
+      const response = await fixCode(code, language);
+      setResult(response);
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to analyze code.');
+    } finally {
       setIsLoading(false);
-    }, 500);
+    }
   };
 
   return (
@@ -142,6 +105,12 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
               Click <span className="font-semibold text-emerald-600 dark:text-emerald-400">Fix Code</span> above to view detected issues and side-by-side differences.
             </p>
+          </div>
+        )}
+
+        {!isLoading && result && (
+          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-xs text-emerald-700 dark:text-emerald-300">
+            Analysis complete: {result.issueCount} issue(s) found. Result panel coming in Step 6.
           </div>
         )}
       </main>
