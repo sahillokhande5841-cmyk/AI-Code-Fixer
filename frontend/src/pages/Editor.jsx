@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { AlertCircle, Loader2, Sparkles } from 'lucide-react';
 import CodeEditor from '../components/CodeEditor.jsx';
 import Sidebar from '../components/Sidebar.jsx';
+import ResultPanel from '../components/ResultPanel.jsx';
 import { fixCode, SAMPLE_CODE_BY_LANGUAGE } from '../services/mockApi.js';
 
 export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
@@ -108,11 +109,7 @@ export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {
           </div>
         )}
 
-        {!isLoading && result && (
-          <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 text-xs text-emerald-700 dark:text-emerald-300">
-            Analysis complete: {result.issueCount} issue(s) found. Result panel coming in Step 6.
-          </div>
-        )}
+        {!isLoading && result && <ResultPanel result={result} theme={theme} />}
       </main>
     </div>
   );
