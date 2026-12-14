@@ -1,3 +1,11 @@
+export const LANGUAGE_OPTIONS = [
+  { id: 'python', label: 'Python', monacoLang: 'python', ext: 'py' },
+  { id: 'java', label: 'Java', monacoLang: 'java', ext: 'java' },
+  { id: 'cpp', label: 'C++', monacoLang: 'cpp', ext: 'cpp' },
+  { id: 'javascript', label: 'JavaScript', monacoLang: 'javascript', ext: 'js' },
+  { id: 'c', label: 'C', monacoLang: 'c', ext: 'c' },
+];
+
 export const SAMPLE_CODE_BY_LANGUAGE = {
   python: `def calculate_average(numbers):
     total = 0

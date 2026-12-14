@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { DiffEditor } from '@monaco-editor/react';
 import { CheckCircle2, Columns, List, Copy, Check, Download } from 'lucide-react';
 import IssueCard from './IssueCard.jsx';
-import { LANGUAGE_OPTIONS } from './CodeEditor.jsx';
+import { LANGUAGE_OPTIONS } from '../services/mockApi.js';
 
 function computeLineDiff(originalCode, fixedCode) {
   const origLines = originalCode.split('\n');

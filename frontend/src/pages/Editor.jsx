@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { AlertCircle, Loader2, Sparkles } from 'lucide-react';
-import CodeEditor, { LANGUAGE_OPTIONS } from '../components/CodeEditor.jsx';
+import CodeEditor from '../components/CodeEditor.jsx';
 import Sidebar from '../components/Sidebar.jsx';
 import ResultPanel from '../components/ResultPanel.jsx';
 import HistoryPanel from '../components/HistoryPanel.jsx';
-import { fixCode, SAMPLE_CODE_BY_LANGUAGE } from '../services/mockApi.js';
+import { fixCode, LANGUAGE_OPTIONS, SAMPLE_CODE_BY_LANGUAGE } from '../services/mockApi.js';
 import { useHistory } from '../hooks/useHistory.js';
 
 export default function Editor({ theme, isSidebarOpen, onCloseSidebar }) {

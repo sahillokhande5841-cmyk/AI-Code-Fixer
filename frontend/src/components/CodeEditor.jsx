@@ -1,13 +1,6 @@
 import Editor from '@monaco-editor/react';
 import { Code2, FileCode2, Sparkles, Trash2, Loader2 } from 'lucide-react';
-
-export const LANGUAGE_OPTIONS = [
-  { id: 'python', label: 'Python', monacoLang: 'python', ext: 'py' },
-  { id: 'java', label: 'Java', monacoLang: 'java', ext: 'java' },
-  { id: 'cpp', label: 'C++', monacoLang: 'cpp', ext: 'cpp' },
-  { id: 'javascript', label: 'JavaScript', monacoLang: 'javascript', ext: 'js' },
-  { id: 'c', label: 'C', monacoLang: 'c', ext: 'c' },
-];
+import { LANGUAGE_OPTIONS } from '../services/mockApi.js';
 
 export default function CodeEditor({
   language,
