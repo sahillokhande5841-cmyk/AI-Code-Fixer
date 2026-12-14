@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  BrowserRouter,
+  HashRouter,
   Routes,
   Route,
   Navigate,
@@ -120,8 +120,8 @@ function AppRoot() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <AppRoot />
-    </BrowserRouter>
+    </HashRouter>
   );
 }

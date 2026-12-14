@@ -81,6 +81,17 @@ npm run build
 
 ---
 
+## GitHub Pages Static Deployment
+
+This project is configured for static deployment to **GitHub Pages** via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
+
+1. Open your repository on GitHub: **Settings → Pages**.
+2. Under **Build and deployment → Source**, select **GitHub Actions**.
+3. Every push to `main` automatically builds `frontend/dist` with `base: '/AI-Code-Fixer/'` and deploys to:
+   `https://sahillokhande5841-cmyk.github.io/AI-Code-Fixer/`
+
+---
+
 ## 7. Folder Structure
 
 ```text

@@ -14,7 +14,7 @@ on:
 
 jobs:
   build-and-verify:
-    name: Build & Typecheck Verification
+    name: Build & Lint Verification
     runs-on: ubuntu-latest
 
     steps:
@@ -32,7 +32,11 @@ jobs:
         working-directory: ./frontend
         run: npm ci
 
-      - name: Run TypeScript Verification & Production Build
+      - name: Run Linter
+        working-directory: ./frontend
+        run: npm run lint
+
+      - name: Run Production Build
         working-directory: ./frontend
         run: npm run build
 
@@ -40,4 +44,4 @@ jobs:
         working-directory: ./frontend
         run: |
           test -f dist/index.html || { echo "dist/index.html missing"; exit 1; }
-          echo "Production build passed successfully with 0 compilation errors."
+          echo "Production build passed successfully."
