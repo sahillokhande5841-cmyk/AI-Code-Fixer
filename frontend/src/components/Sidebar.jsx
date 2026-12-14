@@ -1,37 +1,37 @@
 import { X } from 'lucide-react';
 
-export default function Sidebar({ isOpen, onClose, children }) {
+export default function Sidebar({ isOpenDesktop, isOpenMobile, onCloseMobile, children }) {
   return (
     <>
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block w-72 shrink-0 border-r border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50">
-        <div className="sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto p-4">
+      {/* Desktop Collapsible Sidebar */}
+      {isOpenDesktop && (
+        <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 border-r border-[#e0e0e0] dark:border-[#2b2b2b] bg-[#f3f3f3] dark:bg-[#252526] overflow-y-auto">
           {children}
-        </div>
-      </aside>
+        </aside>
+      )}
 
-      {/* Mobile Drawer */}
-      {isOpen && (
+      {/* Mobile Slide-Over Drawer */}
+      {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div
-            className="fixed inset-0 bg-zinc-950/60 backdrop-blur-sm"
-            onClick={onClose}
+            className="fixed inset-0 bg-black/50"
+            onClick={onCloseMobile}
           />
-          <aside className="fixed inset-y-0 left-0 w-72 max-w-[85vw] bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 p-4 overflow-y-auto shadow-xl">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-zinc-200 dark:border-zinc-800">
-              <span className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Session History
+          <aside className="fixed inset-y-0 left-0 w-64 max-w-[85vw] bg-[#f3f3f3] dark:bg-[#252526] border-r border-[#e0e0e0] dark:border-[#2b2b2b] flex flex-col overflow-y-auto shadow-2xl">
+            <div className="h-9 px-3 border-b border-[#e0e0e0] dark:border-[#2b2b2b] flex items-center justify-between">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#555555] dark:text-[#bbbbbb]">
+                Sidebar
               </span>
               <button
                 type="button"
-                onClick={onClose}
+                onClick={onCloseMobile}
                 aria-label="Close sidebar"
-                className="p-1 rounded-md text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="p-1 rounded-sm text-[#666666] dark:text-[#999999] hover:text-[#1e1e1e] dark:hover:text-white hover:bg-[#e0e0e0] dark:hover:bg-[#37373d]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            {children}
+            <div className="flex-1 overflow-y-auto">{children}</div>
           </aside>
         </div>
       )}

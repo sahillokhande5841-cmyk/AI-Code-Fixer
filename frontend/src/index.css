@@ -8,10 +8,10 @@
   }
 }
 
-/* Subtle developer scrollbar */
+/* VS Code style thin scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -19,10 +19,9 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(113, 113, 122, 0.35);
-  border-radius: 9999px;
+  background: rgba(121, 121, 121, 0.35);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.55);
+  background: rgba(121, 121, 121, 0.55);
 }
