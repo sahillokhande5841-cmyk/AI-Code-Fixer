@@ -217,7 +217,8 @@ int main() {
 };
 
 function analyzeCustomCode(sourceCode, language) {
-  const lines = sourceCode.split('\n');
+  const normalizedSource = sourceCode.replace(/\r\n?/g, '\n');
+  const lines = normalizedSource.split('\n');
   const fixedLines = [...lines];
   const issues = [];
 
@@ -231,7 +232,7 @@ function analyzeCustomCode(sourceCode, language) {
       !trimmed.endsWith(':') &&
       !trimmed.startsWith('#')
     ) {
-      fixedLines[index] = `${rawLine}:`;
+      fixedLines[index] = `${rawLine.replace(/\s+$/, '')}:`;
       issues.push({
         id: `custom-py-${lineNum}`,
         line: lineNum,
@@ -243,10 +244,13 @@ function analyzeCustomCode(sourceCode, language) {
 
     if (
       (language === 'javascript' || language === 'java' || language === 'c' || language === 'cpp') &&
-      /if\s*\([^)]*[^=!<>]=[^=][^)]*\)/.test(trimmed)
+      /\bif\s*\([^)]*[^=!<>]=[^=][^)]*\)/.test(trimmed)
     ) {
-      const replacement = language === 'javascript' ? '$1===$2' : '$1==$2';
-      fixedLines[index] = rawLine.replace(/([^=!<>])=([^=])/, replacement);
+      const op = language === 'javascript' ? '===' : '==';
+      fixedLines[index] = rawLine.replace(
+        /(\bif\s*\([^)]*[^=!<>])=([^=][^)]*\))/,
+        `$1${op}$2`
+      );
       issues.push({
         id: `custom-eq-${lineNum}`,
         line: lineNum,

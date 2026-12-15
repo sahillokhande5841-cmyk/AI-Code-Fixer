@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { AlertCircle, Loader2, Sparkles, Trash2 } from 'lucide-react';
 import CodeEditor from '../components/CodeEditor.jsx';
 import ResultPanel from '../components/ResultPanel.jsx';
@@ -45,8 +45,10 @@ export default function Editor({ theme, addEntry, initialSession }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState(() => initialSession || null);
   const [copied, setCopied] = useState(false);
+  const requestIdRef = useRef(0);
 
   const handleLanguageChange = (newLang, loadSample = true) => {
+    requestIdRef.current += 1;
     setLanguage(newLang);
     if (loadSample) {
       setCode(SAMPLE_CODE_BY_LANGUAGE[newLang] || '');
@@ -56,11 +58,14 @@ export default function Editor({ theme, addEntry, initialSession }) {
   };
 
   const handleLoadSample = () => {
+    requestIdRef.current += 1;
     setCode(SAMPLE_CODE_BY_LANGUAGE[language] || '');
     setErrorMsg('');
+    setResult(null);
   };
 
   const handleClear = () => {
+    requestIdRef.current += 1;
     setCode('');
     setErrorContext('');
     setErrorMsg('');
@@ -73,16 +78,21 @@ export default function Editor({ theme, addEntry, initialSession }) {
       return;
     }
 
+    const currentRequestId = ++requestIdRef.current;
     setErrorMsg('');
     setIsLoading(true);
     try {
       const response = await fixCode(code, language, errorContext);
+      if (currentRequestId !== requestIdRef.current) return;
       setResult(response);
       addEntry?.(response);
     } catch (err) {
+      if (currentRequestId !== requestIdRef.current) return;
       setErrorMsg(err.message || 'Failed to analyze code.');
     } finally {
-      setIsLoading(false);
+      if (currentRequestId === requestIdRef.current) {
+        setIsLoading(false);
+      }
     }
   };
 

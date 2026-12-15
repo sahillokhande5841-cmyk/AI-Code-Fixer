@@ -30,7 +30,11 @@ function sanitizeUser(user) {
 
 function saveSession(user) {
   const safeUser = sanitizeUser({ ...user, loggedInAt: new Date().toISOString() });
-  localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeUser));
+  try {
+    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeUser));
+  } catch {
+    throw new Error('Unable to save session in browser storage.');
+  }
   return safeUser;
 }
 
@@ -107,7 +111,11 @@ export async function registerUser({ name, email, password }) {
     password: rawPassword,
   };
 
-  localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([...users, newUser]));
+  try {
+    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([...users, newUser]));
+  } catch {
+    throw new Error('Unable to save account in browser storage.');
+  }
   return saveSession(newUser);
 }
 

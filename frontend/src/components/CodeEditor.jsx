@@ -53,8 +53,9 @@ export default function CodeEditor({
           <select
             id="language-select"
             value={language}
+            disabled={isLoading}
             onChange={(e) => onLanguageChange(e.target.value, true)}
-            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#0f1115] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer"
+            className="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-[#0f1115] border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/40 cursor-pointer disabled:opacity-50"
           >
             {LANGUAGE_OPTIONS.map((opt) => (
               <option key={opt.id} value={opt.id}>
